@@ -19,6 +19,18 @@
 | Skills, `AGENTS.md`, `@nestjs/mau` y script `deploy` que agrega el CLI 12 | **Descartados** | Instrucciones para agentes y despliegue a un servicio externo, fuera del alcance |
 | Fuentes de Google (`next/font/google`) | **Reemplazadas** por fuentes del sistema | Evita depender de la red al compilar |
 | `JWT_SECRET` enviado por el Front (`X-Jwt-Secret`, `NEXT_PUBLIC_JWT_SECRET`) | **Descartado** | Permitiría a cualquiera firmar tokens de admin; el secreto vive solo en la API |
+| `prisma@latest` apuntaba a una RC de Prisma 8 | **Modificado**: se fija **Prisma 7.10.1** estable (CLI, cliente y `adapter-pg`) | No usar versiones candidatas en la entrega |
+| UPC solo con `@unique` | **Ampliado**: `char(12)` + `CHECK (upc_code ~ '^[0-9]{12}$')` agregado a mano en la migración | Prisma no modela `CHECK`; la base garantiza el formato aunque falle la validación de la API |
+| `PrismaService` que registraba "Conectado" tras `$connect()` | **Corregido**: hace `SELECT 1` al iniciar | Con driver adapter, `$connect()` no abre conexión; el log mentía y la app arrancaba sin base |
+| `@nestjs/jwt@latest` (v12, solo ESM) | **Modificado**: se fija `@nestjs/jwt@11` | La v12 es de Nest 12 y no carga en el proyecto CommonJS |
+| `bcrypt` (nativo) | **Reemplazado** por `bcryptjs` | npm bloquea los install scripts nativos; `bcryptjs` es JS puro y compatible |
+| ValidationPipe, filtro y guards en `main.ts` | **Modificado**: registrados con `APP_PIPE`/`APP_FILTER`/`APP_GUARD` en `AppModule` | Así también aplican en las pruebas e2e, que no ejecutan `main.ts` |
+| Guards por endpoint | **Modificado**: `JwtAuthGuard` global con `@Public()` como excepción | Un endpoint nuevo queda protegido por defecto |
+| Nombre de categoría = código (el CSV no trae nombres) | **Descartado**: `Category.name` es opcional y queda nulo | No inventar datos |
+| Recortar descripciones o usuarios demasiado largos | **Descartado**: la fila se rechaza con el motivo | Recortar altera el dato sin avisar |
+| Descripción vacía: cargar con advertencia (plan inicial) | **Modificado**: se rechaza | El prompt 6 exige campos obligatorios |
+| Vaciar `load_rejection` en cada carga | **Reemplazado** por `UNIQUE (line_number, raw_row)` + `skipDuplicates` | Repetir la carga no duplica rechazos y no se borra ninguno |
+| `POST /load` sin token | **Aceptado** por decisión explícita; también existe `npm run load` | Riesgo acotado: la carga no sobrescribe ni borra datos. `GET /load/rejections` sigue siendo solo admin |
 
 ## Contenido
 

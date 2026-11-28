@@ -22,3 +22,44 @@
 > La API usa el puerto 3000 y el Front el 3001. Un solo `.env` en la raíz que lean ambos proyectos. Solo el esqueleto, sin lógica todavía.
 
 > instala tailwind css para estilos
+
+## 4. Modelo de datos con Prisma
+
+> En server/ instala y configura Prisma ORM con PostgreSQL. Lo elijo por sus migraciones versionadas, el cliente tipado y la facilidad para cambiar de motor de base de datos.
+>
+> Modelos:
+>
+> * Category (code PK, name)
+> * SubCategory (code PK, categoryCode FK)
+> * Product (id autoincremental, sourceId del CSV, upcDescription, upcCode, subCategoryCode FK, dateAdded, updatedDate, addedBy, modifiedBy)
+> * User (username único, passwordHash, role admin|manager)
+> * LoadRejection (número de línea, fila original, motivo)
+>
+> Reglas:
+>
+> * upcCode es texto de 12 dígitos y único. No numérico, porque se perderían los ceros a la izquierda.
+> * El producto se relaciona solo con la SubCategoría; la Categoría se obtiene a través de ella.
+>
+> Genera la migración inicial y un PrismaService inyectable en un módulo prisma/.
+
+## 5. Estructura por recursos
+
+> Organiza server/src con una carpeta por recurso: auth, products, categories, load y health. Cada una tiene su *.module.ts, *.controller.ts, *.service.ts y una carpeta dto/.
+>
+> * El controller solo recibe la petición y delega.
+> * Toda la lógica de negocio va en el service.
+> * Lo transversal va en common/: guards, decoradores y filtro global de errores.
+>
+> Usa DTOs con class-validator en todos los endpoints, incluidos params y query, con un ValidationPipe global (whitelist: true, transform: true). Mensajes de validación en español.
+
+## 6. Carga del CSV
+
+> Implementa el recurso load: un comando npm run load y el endpoint POST /load sin token.
+>
+> * Lee el CSV con un parser real (csv-parse), no con split(',').
+> * Normaliza espacios y mayúsculas sin inventar datos.
+> * Valida: UPC de 12 dígitos, campos obligatorios, fechas ISO 8601 UTC reales, UpdatedDate ≥ DateAdded, columnas correctas y que la subcategoría pertenezca a la categoría (prefijo LAC-LEC → LAC).
+> * Inserta categorías, subcategorías y productos sin duplicar si se ejecuta varias veces (llave natural: UPC; no sobrescribir productos existentes).
+> * Las filas inválidas o duplicadas se guardan en LoadRejection con su motivo, para no perder ningún registro.
+> * Crea los usuarios admin@prueba.local / Admin123! (admin) y manager@prueba.local / Manager123! (manager) con la contraseña hasheada con bcrypt.
+> * Todo en una transacción. Devuelve un resumen: filas, categorías, subcategorías, productos nuevos y existentes, rechazados con motivo y advertencias.

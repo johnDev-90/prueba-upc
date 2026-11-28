@@ -30,3 +30,6 @@ server/.env*
 !.vscode/extensions.json
 .idea/
 *.pem
+
+# Cliente Prisma generado (se regenera con prisma generate)
+server/src/generated/
