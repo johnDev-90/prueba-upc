@@ -6,6 +6,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
 
+  // Cierra la conexión a la base (PrismaService.onModuleDestroy) al recibir SIGTERM/SIGINT.
+  app.enableShutdownHooks();
+
   // CORS restringido al origen del Front (no "*").
   app.enableCors({
     origin: config.get<string>('CORS_ORIGIN', 'http://localhost:3001'),
