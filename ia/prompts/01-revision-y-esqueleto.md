@@ -118,3 +118,23 @@
 > Estilos simples y limpios, sin librerías de UI. Prioriza que funcione: tengo 35 minutos. Al terminar, dime cómo levantarlo y verifica que npm run build compile.
 
 > Componentes pequeños, reutilizables y con una sola responsabilidad: por ejemplo Button, Input, Select, FormField (label + campo + error), ConfirmDialog, ErrorMessage y Spinner en components/ui/. Los componentes de producto (ProductTable, ProductForm, ProductDetail) se arman con ellos. Nada de lógica de API dentro de los componentes: solo usan los hooks de lib/.
+
+## 6b. Autenticación y roles
+
+> Implementa auth:
+>
+> * GET /auth/login?username=&password= (contrato de la prueba) y también POST /auth/login con body, que es el que usará el Front. Ambos devuelven { accessToken }.
+> * JWT HS256 con el rol en el payload, firmado solo con el JWT_SECRET del servidor. Ignora el header X-Jwt-Secret: si el cliente elige el secreto, cualquiera puede falsificar tokens.
+> * Expiración configurable con JWT_EXPIRES_IN.
+> * Credenciales incorrectas: 401 con un mensaje genérico, sin revelar si el usuario existe.
+> * Guards globales: JwtAuthGuard (401 sin token o con token inválido; @Public() para login, load y health) y RolesGuard con @Roles('admin') (403).
+> * El token se acepta en Authorization: Bearer y, por compatibilidad con el enunciado, también en el campo token del body de POST/PUT/DELETE.
+> * CORS abierto.
+
+## 10. README
+
+> Escribe el README.md de la raíz con: pasos para levantar la BD (docker compose), el server (instalar, migrar, cargar el CSV y levantar) y el client; credenciales de prueba y un ejemplo de login con curl; una tabla de endpoints; y una sección "Supuestos y decisiones" con la tabla "El enunciado pide / Qué hice / Por qué". Sé conciso.
+
+## 11. Corrección de fechas
+
+> Las fechas en la tabla y en el detalle se muestran en hora local (por ejemplo, "26/11/25, 9:03"). La prueba pide UTC. Cambia el formateador de utils/ para que muestre la fecha en UTC sin convertirla a la hora local, con el formato 2025-11-26 17:03:38 UTC (a partir del ISO 2025-11-26T17:03:38Z que devuelve la API). Úsalo en la tabla y en el detalle. No cambies nada más.
