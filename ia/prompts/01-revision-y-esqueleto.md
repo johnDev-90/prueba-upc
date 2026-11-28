@@ -91,3 +91,18 @@
 > * Los errores de validación son 400, no 422, como pide el enunciado.
 >
 > Actualiza ia/planes/manejo-de-estado.md con estos cambios y agrega una sección "Qué se descartó y por qué". No generes código todavía.
+
+## 8. Ajustes de products y categories
+
+> Sí, haz esos tres ajustes en la API. Y de paso revisa que products y categories cumplan todo esto; corrige lo que falte:
+>
+> * Endpoints: GET /products (todos, sin paginar), GET /products/:id, POST /products, PUT y PATCH /products/:id, DELETE /products/:id, y GET /products/:id/delete (contrato de la prueba).
+> * Solo el admin puede escribir (403 para el manager).
+> * Obligatorios: upcCode (12 dígitos), categoryCode y subCategoryCode.
+> * Respuestas: 400 en validación, 400 si la subcategoría no existe o no pertenece a la categoría, 409 si el UPC existe y 404 si el id no existe (también si no es numérico).
+> * La auditoría (dateAdded, addedBy, updatedDate, modifiedBy) la asigna el servidor con el usuario del token y la hora UTC; si el cliente la envía, se descarta.
+> * Fechas en formato YYYY-MM-DDTHH:mm:ssZ.
+> * categories (solo lectura): GET /categories y GET /categories/:code/subcategories.
+> * Filtro global de errores: los errores inesperados devuelven 500 con un mensaje genérico y un errorId, y el detalle completo va al log.
+>
+> Al terminar, dime qué cambiaste y cómo probarlo con curl.

@@ -6,8 +6,10 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { Prisma } from '../../generated/prisma/client';
+import { toIsoSeconds } from '../utils/dates';
 import type { FieldError } from '../validation/validation.pipe';
 
 /** Cuerpo de error uniforme que devuelve toda la API. */
@@ -16,6 +18,8 @@ export interface ErrorResponseBody {
   error: string;
   message: string;
   errors?: FieldError[];
+  /** Solo en errores 5xx: identificador para buscar el detalle en el log. */
+  errorId?: string;
   path: string;
   timestamp: string;
 }
@@ -57,7 +61,7 @@ const ENGLISH_DEFAULTS = new Set([
  * Filtro global de errores:
  * - HttpException: conserva el código y el mensaje (en español) del servicio.
  * - Errores conocidos de Prisma: se traducen a 409/404/400.
- * - Cualquier otro error: 500 con mensaje genérico; el detalle solo va al log.
+ * - Cualquier otro error: 500 con mensaje genérico y un errorId; el detalle completo va al log.
  */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -70,9 +74,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     const { statusCode, message, errors } = this.resolve(exception);
 
+    // Errores del servidor: el cliente recibe solo un errorId; el detalle va al log
+    // con ese mismo id, para poder buscarlo a partir de lo que reporte el usuario.
+    let errorId: string | undefined;
     if (statusCode >= 500) {
+      errorId = randomUUID();
       this.logger.error(
-        `${request.method} ${request.url} -> ${statusCode}`,
+        `[errorId=${errorId}] ${request.method} ${request.url} -> ${statusCode}`,
         exception instanceof Error ? exception.stack : String(exception),
       );
     }
@@ -82,8 +90,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       error: STATUS_LABELS[statusCode] ?? 'Error',
       message,
       ...(errors?.length ? { errors } : {}),
+      ...(errorId ? { errorId } : {}),
       path: request.url,
-      timestamp: new Date().toISOString(),
+      timestamp: toIsoSeconds(new Date()),
     };
     response.status(statusCode).json(body);
   }

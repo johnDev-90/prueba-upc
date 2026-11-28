@@ -3,39 +3,39 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
-  Query,
 } from '@nestjs/common';
-import { Paginated } from '../common/dto/pagination-query.dto';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
+import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { CreateProductDto } from './dto/create-product.dto';
-import { ListProductsQueryDto } from './dto/list-products-query.dto';
-import { ProductIdParamDto } from './dto/product-id-param.dto';
 import { ProductResponseDto } from './dto/product-response.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { PatchProductDto, UpdateProductDto } from './dto/update-product.dto';
 import { ProductsService } from './products.service';
 
-// Lectura: admin y manager. Escritura: solo admin.
+// Un id no numérico responde 404, igual que uno inexistente.
+const productId = new ParseIdPipe('El producto');
+
+// Lectura: admin y manager. Escritura: solo admin (403 para manager).
 @Roles('admin', 'manager')
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Get()
-  findAll(
-    @Query() query: ListProductsQueryDto,
-  ): Promise<Paginated<ProductResponseDto>> {
-    return this.productsService.findAll(query);
+  findAll(): Promise<ProductResponseDto[]> {
+    return this.productsService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param() { id }: ProductIdParamDto): Promise<ProductResponseDto> {
+  findOne(@Param('id', productId) id: number): Promise<ProductResponseDto> {
     return this.productsService.findOne(id);
   }
 
@@ -50,18 +50,40 @@ export class ProductsController {
 
   @Roles('admin')
   @Put(':id')
-  update(
-    @Param() { id }: ProductIdParamDto,
+  replace(
+    @Param('id', productId) id: number,
     @Body() dto: UpdateProductDto,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<ProductResponseDto> {
-    return this.productsService.update(id, dto, user);
+    return this.productsService.replace(id, dto, user);
+  }
+
+  @Roles('admin')
+  @Patch(':id')
+  patch(
+    @Param('id', productId) id: number,
+    @Body() dto: PatchProductDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ProductResponseDto> {
+    return this.productsService.patch(id, dto, user);
   }
 
   @Roles('admin')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param() { id }: ProductIdParamDto): Promise<void> {
+  remove(@Param('id', productId) id: number): Promise<void> {
+    return this.productsService.remove(id);
+  }
+
+  /**
+   * Contrato de la prueba: eliminar con GET. Equivale a DELETE /products/:id
+   * (mismo guard de admin). Se recomienda usar DELETE; este alias existe por compatibilidad.
+   */
+  @Roles('admin')
+  @Get(':id/delete')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Header('Cache-Control', 'no-store')
+  removeViaGet(@Param('id', productId) id: number): Promise<void> {
     return this.productsService.remove(id);
   }
 }

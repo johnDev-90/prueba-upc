@@ -1,13 +1,15 @@
 export class ProductResponseDto {
   id!: number;
   sourceId!: number | null;
-  upcDescription!: string;
+  upcDescription!: string | null;
   upcCode!: string;
-  subCategoryCode!: string;
   /** Se obtiene a través de la subcategoría; el producto no la guarda. */
   categoryCode!: string;
-  dateAdded!: Date;
-  updatedDate!: Date;
+  subCategoryCode!: string;
+  /** YYYY-MM-DDTHH:mm:ssZ (UTC) */
+  dateAdded!: string;
   addedBy!: string;
+  /** YYYY-MM-DDTHH:mm:ssZ (UTC) */
+  updatedDate!: string;
   modifiedBy!: string;
 }

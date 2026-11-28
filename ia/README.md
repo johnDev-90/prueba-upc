@@ -30,6 +30,10 @@
 | Recortar descripciones o usuarios demasiado largos | **Descartado**: la fila se rechaza con el motivo | Recortar altera el dato sin avisar |
 | Descripción vacía: cargar con advertencia (plan inicial) | **Modificado**: se rechaza | El prompt 6 exige campos obligatorios |
 | Vaciar `load_rejection` en cada carga | **Reemplazado** por `UNIQUE (line_number, raw_row)` + `skipDuplicates` | Repetir la carga no duplica rechazos y no se borra ninguno |
+| `GET /products/:id/delete` (contrato de la prueba) | **Aceptado** como alias de `DELETE`, solo admin y con `Cache-Control: no-store` | Un GET que borra puede dispararse por precarga o caché. El riesgo es bajo porque exige `Authorization: Bearer` (no cookies); el Front usa `DELETE` |
+| Id no numérico → 400 (ValidationPipe) | **Modificado** a 404 con `ParseIdPipe`; el mensaje no repite el valor recibido | Lo pide el contrato: un id que no puede existir es "no encontrado" |
+| Todos los mensajes de validación de un campo a la vez | **Modificado**: `stopAtFirstError` y decoradores ordenados para que el primero sea "es obligatorio" | class-validator evalúa de abajo hacia arriba; una lista de 4 errores por campo confunde |
+| `upcDescription` obligatoria en la API | **Modificado**: opcional (columna nullable) | El contrato solo exige UPC, categoría y subcategoría. La carga del CSV la sigue exigiendo (prompt 6) |
 | `POST /load` sin token | **Aceptado** por decisión explícita; también existe `npm run load` | Riesgo acotado: la carga no sobrescribe ni borra datos. `GET /load/rejections` sigue siendo solo admin |
 
 ## Contenido

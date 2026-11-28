@@ -33,5 +33,6 @@ export class LoadRejectionResponseDto {
   lineNumber!: number;
   rawRow!: string;
   reason!: string;
-  createdAt!: Date;
+  /** YYYY-MM-DDTHH:mm:ssZ (UTC) */
+  createdAt!: string;
 }

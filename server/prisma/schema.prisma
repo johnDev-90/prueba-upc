@@ -41,7 +41,7 @@ model Product {
   id              Int         @id @default(autoincrement())
   // Id original del CSV: no es único (el archivo lo repite) y es nulo en productos creados por la API.
   sourceId        Int?        @map("source_id")
-  upcDescription  String      @map("upc_description") @db.VarChar(255)
+  upcDescription  String?     @map("upc_description") @db.VarChar(255)
   // Texto de 12 dígitos, no numérico: un número perdería los ceros a la izquierda.
   // El CHECK (solo 12 dígitos) se agrega a mano en la migración, Prisma no lo modela.
   upcCode         String      @unique @map("upc_code") @db.Char(12)

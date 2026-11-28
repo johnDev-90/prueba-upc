@@ -2,8 +2,12 @@ import { Controller, Get, Param } from '@nestjs/common';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CategoriesService } from './categories.service';
 import { CategoryCodeParamDto } from './dto/category-code-param.dto';
-import { CategoryResponseDto } from './dto/category-response.dto';
+import {
+  CategoryResponseDto,
+  SubCategoryResponseDto,
+} from './dto/category-response.dto';
 
+// Solo lectura, para admin y manager.
 @Roles('admin', 'manager')
 @Controller('categories')
 export class CategoriesController {
@@ -14,10 +18,10 @@ export class CategoriesController {
     return this.categoriesService.findAll();
   }
 
-  @Get(':code')
-  findOne(
+  @Get(':code/subcategories')
+  findSubCategories(
     @Param() { code }: CategoryCodeParamDto,
-  ): Promise<CategoryResponseDto> {
-    return this.categoriesService.findOne(code);
+  ): Promise<SubCategoryResponseDto[]> {
+    return this.categoriesService.findSubCategories(code);
   }
 }

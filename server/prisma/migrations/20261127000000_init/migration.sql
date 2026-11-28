@@ -21,7 +21,7 @@ CREATE TABLE "sub_category" (
 CREATE TABLE "product" (
     "id" SERIAL NOT NULL,
     "source_id" INTEGER,
-    "upc_description" VARCHAR(255) NOT NULL,
+    "upc_description" VARCHAR(255),
     "upc_code" CHAR(12) NOT NULL,
     "sub_category_code" VARCHAR(20) NOT NULL,
     "date_added" TIMESTAMPTZ(3) NOT NULL,

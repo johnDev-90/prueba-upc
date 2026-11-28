@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { hash } from 'bcryptjs';
 import { parse } from 'csv-parse/sync';
 import { paginate, Paginated } from '../common/dto/pagination-query.dto';
+import { toIsoSeconds } from '../common/utils/dates';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoadRejectionsQueryDto } from './dto/load-rejections-query.dto';
 import {
@@ -257,7 +258,11 @@ export class LoadService {
       }),
       this.prisma.loadRejection.count(),
     ]);
-    return paginate(items, total, query);
+    return paginate(
+      items.map((r) => ({ ...r, createdAt: toIsoSeconds(r.createdAt) })),
+      total,
+      query,
+    );
   }
 
   // ---------------------------------------------------------------------------

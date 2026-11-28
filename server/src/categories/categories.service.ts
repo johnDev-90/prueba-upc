@@ -1,10 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CategoryResponseDto } from './dto/category-response.dto';
-
-const WITH_SUBCATEGORIES = {
-  subCategories: { orderBy: { code: 'asc' } },
-} as const;
+import {
+  CategoryResponseDto,
+  SubCategoryResponseDto,
+} from './dto/category-response.dto';
 
 @Injectable()
 export class CategoriesService {
@@ -12,19 +11,25 @@ export class CategoriesService {
 
   findAll(): Promise<CategoryResponseDto[]> {
     return this.prisma.category.findMany({
-      include: WITH_SUBCATEGORIES,
+      select: { code: true, name: true },
       orderBy: { code: 'asc' },
     });
   }
 
-  async findOne(code: string): Promise<CategoryResponseDto> {
+  /** Subcategorías de una categoría; 404 si la categoría no existe. */
+  async findSubCategories(code: string): Promise<SubCategoryResponseDto[]> {
     const category = await this.prisma.category.findUnique({
       where: { code },
-      include: WITH_SUBCATEGORIES,
+      select: {
+        subCategories: {
+          select: { code: true, categoryCode: true },
+          orderBy: { code: 'asc' },
+        },
+      },
     });
     if (!category) {
       throw new NotFoundException(`La categoría ${code} no existe`);
     }
-    return category;
+    return category.subCategories;
   }
 }

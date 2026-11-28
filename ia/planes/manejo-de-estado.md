@@ -22,14 +22,14 @@ Análisis previo a construir `client/` (Next.js 16, App Router, React 19). Todav
 - **Errores:** todos con la forma `{ statusCode, message, errors?: [{ field, messages }] }`. Los errores de validación son **400**, como pide el enunciado, y el UPC duplicado es **409**.
 - **Consecuencia de guardar el token en `localStorage`:** el servidor de Next no puede leerlo. Todas las llamadas a la API se hacen desde el navegador, en Client Components.
 
-### Cambios pendientes en la API para alinearla con este plan
+### Cambios en la API para alinearla con este plan
 
-Hoy el backend no coincide con estas decisiones. Hay que ajustarlo antes del Front:
+**Aplicados** (prompt 8):
 
-| Hoy | Debe quedar |
+| Antes | Ahora |
 |---|---|
-| `GET /products` paginado (`page`, `pageSize`, máximo 100) | Devuelve todos los productos. Se mantiene el `search` opcional o se quita, según si el filtro se hace en el Front |
-| Sin endpoint de subcategorías | Nuevo `GET /categories/:code/subcategories` (404 si la categoría no existe) |
+| `GET /products` paginado (`page`, `pageSize`, máximo 100) | Devuelve todos los productos; la búsqueda se hace en el Front |
+| Sin endpoint de subcategorías | `GET /categories/:code/subcategories` (404 si la categoría no existe) |
 | Subcategoría inexistente al crear o editar → 422 | Pasa a **400**, con el error en el campo `subCategoryCode` |
 
 ## 1. Estado global de cliente: sesión

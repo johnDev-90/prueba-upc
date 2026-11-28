@@ -33,6 +33,8 @@ export function createValidationPipe(): ValidationPipe {
   return new ValidationPipe({
     whitelist: true,
     transform: true,
+    // Un mensaje por campo: el primero que falla (p. ej. "es obligatorio").
+    stopAtFirstError: true,
     validationError: { target: false, value: false },
     exceptionFactory: (errors) =>
       new BadRequestException({

@@ -3,6 +3,7 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { toIsoSeconds } from '../common/utils/dates';
 import { PrismaService } from '../prisma/prisma.service';
 import { HealthResponseDto } from './dto/health-response.dto';
 
@@ -22,7 +23,7 @@ export class HealthService {
     return {
       status: 'ok',
       database: 'up',
-      timestamp: new Date().toISOString(),
+      timestamp: toIsoSeconds(new Date()),
     };
   }
 }
