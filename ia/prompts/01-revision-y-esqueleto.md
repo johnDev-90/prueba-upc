@@ -63,3 +63,21 @@
 > * Las filas inválidas o duplicadas se guardan en LoadRejection con su motivo, para no perder ningún registro.
 > * Crea los usuarios admin@prueba.local / Admin123! (admin) y manager@prueba.local / Manager123! (manager) con la contraseña hasheada con bcrypt.
 > * Todo en una transacción. Devuelve un resumen: filas, categorías, subcategorías, productos nuevos y existentes, rechazados con motivo y advertencias.
+
+## 7. Manejo de estado del Front
+
+> Antes de construir el Front, analicemos el manejo de estado de esta app. Clasifica el estado en tres tipos:
+>
+> * estado global de cliente (sesión: token, usuario y rol);
+> * estado del servidor (productos, categorías, subcategorías);
+> * estado local de UI (formularios, filtros, confirmaciones).
+>
+> Para cada uno compara opciones (React Context, Redux Toolkit, Zustand, TanStack Query, SWR, useState) según la complejidad real de esta app, el tamaño del bundle y la curva de aprendizaje.
+>
+> Mi propuesta:
+>
+> * Context para la sesión, persistida en localStorage;
+> * TanStack Query para los datos del servidor, con invalidateQueries después de crear, editar o eliminar;
+> * useState para el estado local.
+>
+> Descarto Redux porque solo hay un dato global y agregaría boilerplate sin beneficio. Valida o cuestiona esta decisión y documenta la conclusión en ia/planes/manejo-de-estado.md. No generes código todavía.
