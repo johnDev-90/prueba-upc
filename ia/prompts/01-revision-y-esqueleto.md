@@ -106,3 +106,15 @@
 > * Filtro global de errores: los errores inesperados devuelven 500 con un mensaje genérico y un errorId, y el detalle completo va al log.
 >
 > Al terminar, dime qué cambiaste y cómo probarlo con curl.
+
+## 9. Front
+
+> En client/ construye el Front con Next.js, TypeScript estricto y la decisión de ia/planes/manejo-de-estado.md.
+>
+> Estructura: pages/ (/login, /products, /products/new, /products/[id], /products/[id]/edit); components/ (Layout con logout, ProductTable, ProductForm, RequireAuth, AdminOnly); lib/ (cliente HTTP único con Bearer y redirección al login con 401, SessionProvider con Context y hooks de TanStack Query); utils/ (fechas y validaciones); types/ (un archivo por entidad).
+>
+> Funcionalidad obligatoria: login con token en localStorage y logout; tabla con UpcDescription, UpcCode, Categoría, SubCategoría, fecha de alta y de modificación; detalle; formulario con validación (obligatorios, 12 dígitos) y selects dependientes Categoría → SubCategoría que limpian la selección; error 409 en el campo UPC; confirmación al eliminar; el manager no ve crear, editar ni eliminar.
+>
+> Estilos simples y limpios, sin librerías de UI. Prioriza que funcione: tengo 35 minutos. Al terminar, dime cómo levantarlo y verifica que npm run build compile.
+
+> Componentes pequeños, reutilizables y con una sola responsabilidad: por ejemplo Button, Input, Select, FormField (label + campo + error), ConfirmDialog, ErrorMessage y Spinner en components/ui/. Los componentes de producto (ProductTable, ProductForm, ProductDetail) se arman con ellos. Nada de lógica de API dentro de los componentes: solo usan los hooks de lib/.
