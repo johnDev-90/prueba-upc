@@ -81,3 +81,13 @@
 > * useState para el estado local.
 >
 > Descarto Redux porque solo hay un dato global y agregaría boilerplate sin beneficio. Valida o cuestiona esta decisión y documenta la conclusión en ia/planes/manejo-de-estado.md. No generes código todavía.
+
+> Acepto la validación y las tres precisiones sobre la sesión (módulo de token fuera de React, estado loading por hidratación y queryClient.clear() en logout y 401), y también que el riesgo de XSS quede documentado como deuda técnica.
+>
+> Pero no me parecen tres puntos, corrígelos:
+>
+> * Sin paginación ni filtros en la URL. La prueba pide una tabla con todos los productos del catálogo. Paginar y sincronizar la URL agrega complejidad que no aporta a los requisitos y no cabe en el tiempo. El filtro de búsqueda, si lo hay, queda en useState. Claves: ['products'] y ['products', id].
+> * Las subcategorías no se derivan de ['categories']. Se piden a GET /categories/:code/subcategories con la clave ['subcategories', categoryCode] y enabled: !!categoryCode. Así se cumple HU-E3: al cambiar la Categoría se recargan las SubCategorías y se limpia la selección.
+> * Los errores de validación son 400, no 422, como pide el enunciado.
+>
+> Actualiza ia/planes/manejo-de-estado.md con estos cambios y agrega una sección "Qué se descartó y por qué". No generes código todavía.
